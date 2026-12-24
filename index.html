@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Pricing Check</title>
+<meta name="description" content="Decide how to charge for AI agents: pick a meter, answer five entitlement questions, test the numbers, copy your record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16191f; --slate:#2a2f3a; --muted:#6b7280; --faint:#9aa0a8;
+  --paper:#f7f6f3; --card:#fff; --rule:#d8d6d0; --rule-soft:#e8e6e1;
+  --ok:#2e6f52; --warn:#a6741c; --open:#a3342e;
+  --gate:#3d5a8a; --gate-soft:#eef2f8; --honey:#b7791f;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --serif:"IBM Plex Serif",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--gate);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+header.mast{border-bottom:1px solid var(--rule);background:var(--card)}
+.mast-in{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;padding:22px 0 18px;flex-wrap:wrap}
+.mast h1{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.mast .sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.byline{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.7}
+.byline strong{color:var(--ink);font-weight:500}
+
+.brief{background:var(--card);border-bottom:1px solid var(--rule);padding:24px 0 22px}
+.briefgrid{display:grid;grid-template-columns:1fr 1fr;gap:46px}
+.blk .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--gate);font-weight:600;padding-bottom:7px;border-bottom:1px solid var(--rule);margin-bottom:10px;display:block}
+.blk .lead{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.35;letter-spacing:-.01em;margin-bottom:7px}
+.blk p{font-size:14.5px;color:var(--slate);line-height:1.6}
+.blk p + p{margin-top:7px}
+
+.rail{background:var(--ink);color:#fff}
+.rail-in{display:flex;flex-wrap:wrap}
+.step{flex:1 1 200px;padding:15px 20px 16px;border-right:1px solid #3c424b;transition:background .2s,box-shadow .2s}
+.step:last-child{border-right:0}
+.step.on{background:#262c36;box-shadow:inset 0 3px 0 #e0b45e}
+.step .num{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:#8ba6cf;font-weight:500}
+.step.on .num{color:#f1cf8a}
+.step .ttl{font-size:15.5px;font-weight:600;margin-top:3px}
+.step .hint{font-family:var(--mono);font-size:11px;color:#c6ccd5;margin-top:3px}
+
+.sec{margin:30px 0 0}
+.sechead{display:flex;align-items:baseline;gap:12px;padding-bottom:9px;border-bottom:2px solid var(--ink);margin-bottom:14px;flex-wrap:wrap}
+.sechead .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--gate);letter-spacing:.08em}
+.sechead h2{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+.sechead .aside{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:2px;padding:20px 22px 24px}
+.panel > p.intro{max-width:74ch;color:var(--slate);font-size:14.5px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:start}
+
+.q{padding:11px 0;border-bottom:1px solid var(--rule-soft)}
+.q:last-child{border-bottom:0}
+.q .qt{font-size:14px;font-weight:500;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font-family:var(--mono);font-size:12px;background:#fff;border:1px solid var(--rule);padding:7px 12px;border-radius:2px;cursor:pointer;color:var(--slate)}
+.seg button:hover{border-color:var(--slate)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.verdict{border:1px solid var(--rule);border-left:3px solid var(--honey);padding:16px 18px;border-radius:2px}
+.vlabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.vword{font-family:var(--serif);font-size:31px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:3px;color:var(--honey)}
+.vreason{font-size:14px;color:var(--slate);margin-top:10px;line-height:1.55}
+.vwatch{font-family:var(--mono);font-size:11.5px;color:#63718a;margin-top:10px;padding-top:9px;border-top:1px solid var(--rule-soft);line-height:1.6}
+.mtable{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+.mtable th,.mtable td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.mtable th{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mtable tr.pick td{background:#fbf6ec}
+.mtable td:first-child{font-weight:600;white-space:nowrap}
+
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+button.act{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:var(--ink);color:#fff;border:0;padding:11px 18px;cursor:pointer;border-radius:2px}
+button.act:hover{background:var(--slate)}
+button.act.ghost{background:#fff;color:var(--ink);border:1px solid var(--rule)}
+button.act.ghost:hover{border-color:var(--ink)}
+
+.fq{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule-soft)}
+.fq:last-child{border-bottom:0}
+.mark{font-family:var(--mono);font-size:14px;font-weight:600;padding-top:1px}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--open)}
+.fq .qt{font-size:14.5px;font-weight:600}
+.fq .why{font-size:13px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+.fq textarea{width:100%;font-family:var(--sans);font-size:14px;line-height:1.5;border:1px solid var(--rule);border-radius:2px;padding:8px 10px;resize:vertical;min-height:42px;background:#fff;color:var(--ink)}
+.fq textarea:focus{border-color:var(--gate);outline:none}
+.fq .ex{font-family:var(--mono);font-size:11px;color:#7a6440;margin-top:6px;line-height:1.55}
+.fq .long{font-family:var(--mono);font-size:11px;color:var(--warn);margin-top:4px}
+
+.ruling{display:flex;gap:22px;align-items:center;padding:18px 20px;background:#fff;border:1px solid var(--rule);border-left:5px solid var(--open);border-radius:2px;margin-top:16px;flex-wrap:wrap}
+.ruling.ready{border-left-color:var(--ok)}
+.ruling .word{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;color:var(--open)}
+.ruling.ready .word{color:var(--ok)}
+.ruling .why{font-size:14px;color:var(--slate);line-height:1.55;flex:1 1 320px}
+.ruling .rlabel{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.inputs h3{grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--rule);margin-top:6px}
+.field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.field input[type=number]{width:100%;font-family:var(--mono);font-size:14px;border:1px solid var(--rule);border-radius:2px;padding:7px 9px;background:#fff;color:var(--ink)}
+.field.wide{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--honey)}
+.rangeval{font-family:var(--mono);font-size:12px;color:var(--slate)}
+.bars{display:flex;flex-direction:column;gap:16px}
+.bar-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--slate);margin-bottom:5px;gap:10px}
+.bar-track{height:14px;background:#efeeea;border-radius:2px;overflow:hidden;margin-bottom:3px}
+.bar-fill{height:100%;transition:width .2s ease}
+.bar-fill.now{background:var(--honey)} .bar-fill.dbl{background:#e7c98c}
+.bar-note{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.legend{display:flex;gap:16px;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:12px}
+.sw{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.calcnotes{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule-soft);font-size:13.5px;color:var(--slate);line-height:1.6}
+.calcnotes li{margin-left:18px}
+
+pre.rec{font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--slate);white-space:pre-wrap;word-break:break-word;background:#fbfaf7;border:1px solid var(--rule-soft);padding:14px 16px;border-radius:2px;max-height:460px;overflow:auto}
+.copied{font-family:var(--mono);font-size:12px;color:var(--ok);align-self:center}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.stat .sl{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.05em;margin-right:2px}
+.stat button{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--rule);padding:4px 9px;border-radius:2px;cursor:pointer;color:var(--slate)}
+.stat button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stat button:disabled{opacity:.45;cursor:not-allowed}
+.mark.dec{color:var(--warn)}
+.recgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-bottom:20px}
+.recbox{border:1px solid var(--rule);border-top:3px solid var(--honey);padding:14px 16px;border-radius:2px;background:#fff}
+.recbox.risk{border-top-color:var(--open)} .recbox.todo{border-top-color:var(--gate)}
+.recbox h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+.recbox .big{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--honey);margin-bottom:6px;line-height:1.2}
+.recbox p,.recbox li{font-size:13.5px;color:var(--slate);line-height:1.55}
+.recbox ul{margin-left:16px} .recbox li + li{margin-top:5px}
+.recbox .none{color:var(--faint);font-size:13px}
+@media (max-width:900px){.recgrid{grid-template-columns:1fr}}
+
+.notes{margin:32px 0 0;padding:24px 0 20px;border-top:1px solid var(--rule)}
+.notes h2{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:15px}
+.notegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.note h3{font-family:var(--serif);font-size:17px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.note p{font-size:14px;color:var(--slate);line-height:1.6}
+footer{padding:16px 0 48px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7}
+footer a{color:var(--gate)}
+
+@media (max-width:900px){
+  .two,.notegrid,.briefgrid{grid-template-columns:1fr;gap:22px}
+  .step{flex:1 1 100%;border-right:0;border-bottom:1px solid #3c424b}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .inputs{grid-template-columns:1fr}
+  .mast-in{flex-direction:column;align-items:flex-start}
+  .byline{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.step,.bar-fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap mast-in">
+    <div>
+      <h1>Agent Pricing Check</h1>
+      <div class="sub">AI agents &middot; a pricing decision record</div>
+    </div>
+    <div class="byline">Ian Klassen<br><strong>ian@ihk.ca</strong> &middot; ihk.ca</div>
+  </div>
+</header>
+
+<section class="brief">
+  <div class="wrap">
+    <div class="briefgrid">
+      <div class="blk">
+        <span class="k">The problem</span>
+        <p class="lead">When an AI agent does the work, what exactly is the customer paying for?</p>
+        <p>Agents are starting to use products on their own. Salesforce now charges outside agents per action, separate from seats and API limits. Every product with an API will need its own answer, and the definition of an agent is where the bill starts.</p>
+      </div>
+      <div class="blk">
+        <span class="k">How this answers it</span>
+        <p class="lead">Pick a meter, answer five questions, test the numbers, keep the record.</p>
+        <p>Credits, free tiers and subscriptions are all entitlement design with different decrement rules. This check walks through the decisions in order and shows which ones are still open. Everything runs in this page; nothing is sent anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="rail" aria-label="Steps">
+  <div class="wrap rail-in">
+    <div class="step on" id="s1"><div class="num">STEP 01</div><div class="ttl">Pick the meter</div><div class="hint">Five quick questions</div></div>
+    <div class="step" id="s2"><div class="num">STEP 02</div><div class="ttl">Answer five questions</div><div class="hint">One sentence each</div></div>
+    <div class="step" id="s3"><div class="num">STEP 03</div><div class="ttl">Test the numbers</div><div class="hint">What if usage doubles?</div></div>
+    <div class="step" id="s4"><div class="num">STEP 04</div><div class="ttl">Get your recommendation</div><div class="hint">Model, risks, open decisions</div></div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="sec" id="sec1">
+    <div class="sechead"><span class="n">01</span><h2>Pick the meter</h2><span class="aside">Seat, action, outcome or mixed</span></div>
+    <div class="panel">
+      <div class="two">
+        <div id="meterqs"></div>
+        <div>
+          <div class="verdict" aria-live="polite">
+            <div class="vlabel">Suggested meter</div>
+            <div class="vword" id="vword">Answer the questions</div>
+            <div class="vreason" id="vreason">Each answer narrows the choice. You can change any of them.</div>
+            <div class="vwatch" id="vwatch"></div>
+          </div>
+          <table class="mtable" aria-label="Meter comparison">
+            <thead><tr><th>Meter</th><th>Choose it when</th><th>Watch for</th></tr></thead>
+            <tbody id="mrows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec2">
+    <div class="sechead"><span class="n">02</span><h2>Answer five questions</h2><span class="aside" id="score">0 of 6 answered</span></div>
+    <div class="panel">
+      <p class="intro">Write one sentence for each, then mark it decided or validated with customers. Open questions are where your first billing dispute will come from; decided but untested answers are where your first surprised customer will come from. Load the Salesforce example to see a worked answer for each one.</p>
+      <div class="btnrow">
+        <button class="act" id="loadsf">Load Salesforce example</button>
+        <button class="act ghost" id="clear">Clear answers</button>
+      </div>
+      <div id="fqs"></div>
+      <div class="ruling" id="ruling" aria-live="polite">
+        <div class="word" id="rword">6 open</div>
+        <div class="why"><span class="rlabel">Where to start</span><span id="rwhy">Start with question 1. The definition and the unit shape everything after them.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec3">
+    <div class="sechead"><span class="n">03</span><h2>Test the numbers</h2><span class="aside">Illustrative &middot; your own inputs</span></div>
+    <div class="panel">
+      <div class="two">
+        <div class="inputs" id="inputs">
+          <h3>People</h3>
+          <div class="field"><label for="seats">Seats</label><input type="number" id="seats" value="100" min="0"></div>
+          <div class="field"><label for="seatPrice">Price per seat per month ($)</label><input type="number" id="seatPrice" value="100" min="0" step="1"></div>
+          <div class="field"><label for="allow">Included actions per seat per month (pooled)</label><input type="number" id="allow" value="500" min="0"></div>
+          <div class="field"><label for="personal">Actions per person per month</label><input type="number" id="personal" value="200" min="0"></div>
+          <h3>Unattended agents</h3>
+          <div class="field"><label for="agents">Unattended agents</label><input type="number" id="agents" value="5" min="0"></div>
+          <div class="field"><label for="perAgent">Actions per agent per month</label><input type="number" id="perAgent" value="20000" min="0"></div>
+          <div class="field"><label for="std">Price per standard action ($)</label><input type="number" id="std" value="0.01" min="0" step="0.005"></div>
+          <div class="field"><label for="adv">Price per advanced action ($)</label><input type="number" id="adv" value="0.10" min="0" step="0.01"></div>
+          <div class="field wide"><label for="advShare">Share of advanced actions: <span class="rangeval" id="advShareVal">20%</span></label><input type="range" id="advShare" min="0" max="100" step="5" value="20"></div>
+        </div>
+        <div>
+          <div class="legend"><span><span class="sw" style="background:var(--honey)"></span>Monthly bill now</span><span><span class="sw" style="background:#e7c98c"></span>If agent usage doubles</span></div>
+          <div class="bars" id="bars" aria-live="polite"></div>
+          <ul class="calcnotes" id="calcnotes"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec4">
+    <div class="sechead"><span class="n">04</span><h2>Your recommendation</h2><span class="aside">Updates as you type</span></div>
+    <div class="panel">
+      <div class="recgrid" aria-live="polite">
+        <div class="recbox"><h3>Recommended model</h3><div id="recModel"></div></div>
+        <div class="recbox risk"><h3>Risks to address</h3><div id="recRisks"></div></div>
+        <div class="recbox todo"><h3>Decisions still open</h3><div id="recOpen"></div></div>
+      </div>
+      <div class="btnrow">
+        <button class="act" id="copyMd">Copy as Markdown</button>
+        <button class="act ghost" id="copyYaml">Copy as YAML</button>
+        <span class="copied" id="copied" aria-live="polite"></span>
+      </div>
+      <pre class="rec" id="rec"></pre>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>Design notes</h2>
+    <div class="notegrid">
+      <div class="note"><h3>Agent pricing is entitlement design</h3><p>Who is entitled to what, how it counts down, what happens when it runs out, and what customers can see along the way. Entitlements shape behavior too: design them for the usage you want to grow.</p></div>
+      <div class="note"><h3>Set the allowance above normal use</h3><p>Salesforce says its typical MCP beta user takes fewer than 200 agent actions a month, and its Enterprise allowance is 500. Most people never meet the meter; it only touches the work that truly scales.</p></div>
+      <div class="note"><h3>Value sets the price, cost sets the floor</h3><p>Credits can monetize incremental value, not just incremental compute. Customers need predictability, transparency, spending caps they control, and safety to experiment.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Salesforce details from <a href="https://www.salesforce.com/news/stories/agents-pricing-packaging-update">Salesforce, "Agents pricing and packaging update"</a> (December 2, 2026), as published on December 23, 2026. The calculator is illustrative: only the per-action defaults come from Salesforce; the seat price and usage defaults are examples. No data leaves this page.<br>
+    Full write-up at <a href="https://ihk.ca/agent-pricing-check">ihk.ca/agent-pricing-check</a>. Built by <a href="https://github.com/ianklassen">Ian Klassen</a>.
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- Step 01: meter ---------- */
+  var MQ = [
+    {id:"who", t:"Who directs the agent?", o:[["person","A person"],["own","It runs on its own"],["both","Both kinds"]]},
+    {id:"vary", t:"Does usage vary a lot between customers?", o:[["no","Not much"],["yes","A lot"]]},
+    {id:"cost", t:"Does your cost rise with each action?", o:[["no","Barely"],["yes","Yes"]]},
+    {id:"outcome", t:"Is the result countable, and would both sides agree it happened?", o:[["no","No"],["yes","Yes (a resolved ticket, a booked meeting)"]]},
+    {id:"value", t:"What do customers see as the value?", o:[["person","A person's time saved"],["task","Each task done"],["result","The result"]]}
+  ];
+  var METERS = {
+    seat:{name:"Seat", when:"A person directs the agent, usage per user is steady, and the buyer needs a fixed budget", watch:"Heavy agent users ride free on light ones"},
+    action:{name:"Action (credits)", when:"Agents run unattended, usage varies widely, and your cost rises with every action", watch:"Bills customers cannot predict"},
+    outcome:{name:"Outcome", when:"The result is countable, both sides agree on it, and you can attribute it", watch:"Attribution, partial completion, retries and quality thresholds"},
+    mixed:{name:"Mixed", when:"People and unattended agents both use the product", watch:"Two meters to explain on one invoice"}
+  };
+  var m = {};
+
+  function suggest(){
+    var done = MQ.every(function(q){ return m[q.id]; });
+    if(!done) return null;
+    if(m.outcome === "yes" && m.value === "result" && m.who !== "person") return {k:"outcome", why:"The result is countable and agreed, and agents do the work on their own, so you can charge for what got done rather than the effort behind it."};
+    if(m.who === "both") return {k:"mixed", why:"People and unattended agents both use the product. Keep seats (with a pooled allowance) for people, and meter unattended agents per action. This is the model Salesforce chose."};
+    if(m.who === "own") return {k:"action", why:"Agents run without a person, so seats do not describe the usage." + (m.cost === "yes" ? " Your cost rises with each action, so the meter should too." : " Even with flat costs, per-action pricing keeps heavy and light customers fair.")};
+    if(m.vary === "yes" && m.cost === "yes") return {k:"mixed", why:"A person directs the agent, but usage varies and each action costs you. Keep the seat with a pooled allowance set above typical use, and meter only what goes beyond it."};
+    if(m.outcome === "yes") return {k:"seat", why:"A person directs the agent and usage is steady, so the seat fits today. The result is countable, so outcome pricing is worth testing as an add-on."};
+    return {k:"seat", why:"A person directs the agent, usage is steady and your cost is flat. The seat is predictable for the buyer and honest for you."};
+  }
+
+  function renderMeterQs(){
+    var h = "";
+    MQ.forEach(function(q){
+      h += '<div class="q"><div class="qt">' + q.t + '</div><div class="seg" role="group" aria-label="' + q.t + '">';
+      q.o.forEach(function(o){ h += '<button type="button" data-q="' + q.id + '" data-v="' + o[0] + '" aria-pressed="' + (m[q.id] === o[0]) + '">' + o[1] + '</button>'; });
+      h += '</div></div>';
+    });
+    $("meterqs").innerHTML = h;
+  }
+  function renderMeter(){
+    var s = suggest();
+    $("vword").textContent = s ? METERS[s.k].name : "Answer the questions";
+    $("vreason").textContent = s ? s.why : "Each answer narrows the choice. You can change any of them.";
+    $("vwatch").textContent = s ? "Watch for: " + METERS[s.k].watch : "";
+    var rows = "";
+    ["seat","action","outcome","mixed"].forEach(function(k){
+      rows += '<tr class="' + (s && s.k === k ? "pick" : "") + '"><td>' + METERS[k].name + '</td><td>' + METERS[k].when + '</td><td>' + METERS[k].watch + '</td></tr>';
+    });
+    $("mrows").innerHTML = rows;
+    record();
+  }
+  $("meterqs").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-q]"); if(!b) return;
+    m[b.dataset.q] = b.dataset.v; renderMeterQs(); renderMeter(); rail();
+  });
+
+  /* ---------- Step 02: five questions ---------- */
+  var FQ = [
+    {id:"agent", t:"1. What counts as an agent?", why:"The definition decides which meter applies. Is a person's assistant different from a scheduled job? Does an agent need a registered identity?",
+     sf:"Personal agents act as one user and ride on the seat, while enterprise and partner agents are metered per action (existing personal agents must register by March 8, 2027)."},
+    {id:"unit", t:"2. What is one unit, and can the count change when the customer's intent does not?", why:"The question most likely to cause disputes. Decide how retries, failed calls, batched requests and downstream automation count before the first invoice.",
+     sf:"An action is a read, a record write, a Flow run or an Apex execution, priced at $0.01 standard or $0.10 advanced, and an update that fires a Flow counts as advanced."},
+    {id:"included", t:"3. What is included, and is it pooled?", why:"Allowance per seat or edition, shared or per user, reset or rollover. Set it above typical use so ordinary adoption is included and the meter charges only for growth.",
+     sf:"Each user adds 200 to 12,500 actions a month (by edition) to a shared pool that resets monthly, while the typical MCP beta user takes fewer than 200."},
+    {id:"limit", t:"4. What happens at the limit, and who controls it?", why:"Hard stop, overage, throttle or upgrade prompt, plus spending caps customers set themselves. Customer-controlled limits turn the meter from a risk into a setting.",
+     sf:"Overage is paid in Flex Credits or by moving to a higher edition, and failed calls on Salesforce's side are not charged."},
+    {id:"visible", t:"5. Can customers see usage before the bill?", why:"Design it in from the first release, not after the first complaint: a live meter, alerts at 50, 80 and 100 percent, a forecast, a notice period before metering starts.",
+     sf:"Metering starts only after at least 30 days' written notice; until then, agent usage falls under existing subscription terms."},
+    {id:"limits", t:"Bonus. Does agent use draw down an existing limit, or sit on its own meter?", why:"Mixing agent traffic into existing API limits can break integrations customers already rely on.",
+     sf:"Agent actions sit on their own meter, and traditional integrations keep their current API limits and pricing."}
+  ];
+  var a = {}, st = {};
+  var STAT = {decided:"Decided", validated:"Validated with customers"};
+  function sentences(t){ return (t.match(/[.!?](\s|$)/g) || []).length; }
+
+  function renderFqs(){
+    var h = "";
+    FQ.forEach(function(q){
+      h += '<div class="fq"><div class="mark" id="mk-' + q.id + '" aria-hidden="true"></div><div>' +
+           '<label class="qt" for="ta-' + q.id + '">' + q.t + '</label><div class="why">' + q.why + '</div>' +
+           '<textarea id="ta-' + q.id + '" data-id="' + q.id + '" rows="2" placeholder="One sentence"></textarea>' +
+           '<div class="stat" role="group" aria-label="Status of question"><span class="sl">Status:</span>' +
+             '<button type="button" data-s="decided" data-for="' + q.id + '" aria-pressed="false">Decided</button>' +
+             '<button type="button" data-s="validated" data-for="' + q.id + '" aria-pressed="false">Validated with customers</button></div>' +
+           '<div class="long" id="lg-' + q.id + '"></div>' +
+           '<div class="ex">Salesforce: ' + q.sf + '</div></div></div>';
+    });
+    $("fqs").innerHTML = h;
+  }
+  function renderAnswers(){
+    var open = [], unval = [];
+    FQ.forEach(function(q, i){
+      var v = (a[q.id] || "").trim(), ok = v.length > 0;
+      if(!ok) st[q.id] = null; else if(!st[q.id]) st[q.id] = "decided";
+      var val = st[q.id] === "validated";
+      var mk = $("mk-" + q.id); mk.textContent = !ok ? "\u25CB" : val ? "\u2713" : "\u25D0"; mk.className = "mark " + (!ok ? "no" : val ? "ok" : "dec");
+      document.querySelectorAll('.stat button[data-for="' + q.id + '"]').forEach(function(b){ b.disabled = !ok; b.setAttribute("aria-pressed", String(ok && st[q.id] === b.dataset.s)); });
+      if(ok && !val) unval.push(i);
+      $("lg-" + q.id).textContent = sentences(v) > 1 ? "More than one sentence: is the decision really made?" : "";
+      if(!ok) open.push(i);
+    });
+    var n = FQ.length - open.length, nv = n - unval.length;
+    $("score").textContent = open.length + " open \u00b7 " + unval.length + " decided \u00b7 " + nv + " validated";
+    var r = $("ruling");
+    if(open.length === 0 && unval.length === 0){
+      r.className = "ruling ready"; $("rword").textContent = "Validated";
+      $("rwhy").textContent = "Every answer is decided and tested with customers. Take the recommendation in step 04 to your pricing review.";
+    } else if(open.length === 0){
+      r.className = "ruling"; $("rword").textContent = unval.length + " untested";
+      $("rwhy").textContent = "Every question has an answer. Test the decided ones with customers next, starting with: " + FQ[unval[0]].t.replace(/^(\d\.|Bonus\.)\s*/, "");
+    } else {
+      r.className = "ruling"; $("rword").textContent = open.length + " open";
+      var first = FQ[open[0]].t.replace(/^(\d\.|Bonus\.)\s*/, "");
+      $("rwhy").textContent = "Start with: " + first + (open[0] <= 1 ? " The definition and the unit shape everything after them." : " Each open question is a likely billing dispute.");
+    }
+    record(); rail();
+  }
+  $("fqs").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-s]"); if(!b || b.disabled) return;
+    st[b.dataset.for] = b.dataset.s; renderAnswers();
+  });
+  $("fqs").addEventListener("input", function(e){
+    if(e.target.dataset.id){ a[e.target.dataset.id] = e.target.value; renderAnswers(); }
+  });
+  $("loadsf").addEventListener("click", function(){
+    FQ.forEach(function(q){ a[q.id] = q.sf; st[q.id] = "decided"; $("ta-" + q.id).value = q.sf; });
+    m = {who:"both", vary:"yes", cost:"yes", outcome:"no", value:"task"}; renderMeterQs(); renderMeter();
+    renderAnswers();
+  });
+  $("clear").addEventListener("click", function(){
+    FQ.forEach(function(q){ a[q.id] = ""; st[q.id] = null; $("ta-" + q.id).value = ""; }); renderAnswers();
+  });
+
+  /* ---------- Step 03: calculator ---------- */
+  var IDS = ["seats","seatPrice","allow","personal","agents","perAgent","std","adv","advShare"];
+  function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
+  function bills(seats, seatPrice, allow, personal, agents, perAgent, std, adv, share){
+    var s = Math.min(share, 100) / 100, blended = (1 - s) * std + s * adv;
+    var pAct = seats * personal, uAct = agents * perAgent, pool = seats * allow;
+    var seat = seats * seatPrice;
+    return {seat:seat, action:(pAct + uAct) * blended, mixed:seat + (Math.max(0, pAct - pool) + uAct) * blended,
+            blended:blended, total:pAct + uAct, pAct:pAct, pool:pool};
+  }
+  var money = function(x){ return "$" + Math.round(x).toLocaleString("en-US"); };
+  var pct = function(a,b){ return a === 0 ? "n/a" : (b >= a ? "+" : "") + Math.round((b - a) / a * 100) + "%"; };
+  var last = null;
+  function calc(){
+    $("advShareVal").textContent = num("advShare") + "%";
+    var v = IDS.map(num);
+    var now = bills.apply(null, v);
+    var d = v.slice(); d[3] *= 2; d[5] *= 2;
+    var dbl = bills.apply(null, d);
+    var max = Math.max(now.seat, now.action, now.mixed, dbl.seat, dbl.action, dbl.mixed, 1);
+    var rows = [["Seat only","seat"],["Action only","action"],["Mixed: seats plus pool, credits beyond","mixed"]];
+    var h = "";
+    rows.forEach(function(r){
+      var a1 = now[r[1]], b1 = dbl[r[1]];
+      h += '<div><div class="bar-lab"><span>' + r[0] + '</span><span>' + money(a1) + ' &rarr; ' + money(b1) + ' (' + pct(a1,b1) + ')</span></div>' +
+           '<div class="bar-track"><div class="bar-fill now" style="width:' + (a1 / max * 100) + '%"></div></div>' +
+           '<div class="bar-track"><div class="bar-fill dbl" style="width:' + (b1 / max * 100) + '%"></div></div></div>';
+    });
+    $("bars").innerHTML = h;
+    var inPool = now.pAct <= now.pool;
+    $("calcnotes").innerHTML =
+      "<li>" + now.total.toLocaleString("en-US") + " agent actions a month at a blended " + "$" + now.blended.toFixed(3) + " per action.</li>" +
+      "<li>People use " + now.pAct.toLocaleString("en-US") + " actions against a pooled allowance of " + now.pool.toLocaleString("en-US") + (inPool ? ": inside the allowance, so people never meet the meter." : ": over the allowance, so people are billed overage. Consider raising it above typical use.") + "</li>" +
+      "<li>Seat stays flat when usage doubles: predictable for the buyer, but your cost to serve still grows.</li>" +
+      "<li>Action moves one for one with usage: fair to your costs, harder for the buyer to budget.</li>";
+    last = {now:now, dbl:dbl, v:v};
+    record(); rail();
+  }
+  $("inputs").addEventListener("input", calc);
+
+  /* ---------- Step 04: recommendation ---------- */
+  function isOpen(id){ return !(a[id] || "").trim(); }
+  function recommend(){
+    var s = suggest(), out = {model:null, how:[], risks:[], open:[], unval:[]};
+    if(s){
+      out.model = METERS[s.k].name;
+      out.how.push(s.why);
+      if(s.k === "mixed") out.how.push("Set the per-seat allowance above typical use, and meter only unattended work and overage.");
+      if(s.k === "action" || s.k === "mixed") out.how.push("Offer spending caps customers set themselves, with alerts before they are reached.");
+      if(s.k === "outcome") out.how.push("Start outcomes as a bonus on top of a seat or credit base until attribution is agreed.");
+      var VAL = {person:"a person's time saved", task:"each task done", result:"the result"};
+      var FIT = {seat:"person", action:"task", mixed:"task", outcome:"result"};
+      if(m.value && FIT[s.k] !== m.value && !(s.k === "mixed" && m.value === "person")) out.how.push("Customers value " + VAL[m.value] + ", which this meter does not count directly: say in your pricing page how the unit maps to that value.");
+      out.how.push("Price credits on what the work is worth to customers, with your compute cost as the floor, so the meter captures growth in value, not just in compute.");
+    }
+    if(last && s){
+      var n = last.now, d = last.dbl, k = s.k;
+      if(k === "seat" && n.action > n.seat) out.risks.push("At these prices, metered usage would bill " + money(n.action) + " against " + money(n.seat) + " in seats: heavy agent use rides free.");
+      if(k !== "seat" && k !== "outcome"){
+        var rise = n[k] === 0 ? 0 : (d[k] - n[k]) / n[k];
+        if(rise >= 0.25) out.risks.push("The bill rises " + Math.round(rise * 100) + "% when agent usage doubles: add spending caps and alerts (questions 4 and 5).");
+      }
+      if(n.pAct > n.pool && k !== "action") out.risks.push("People use " + n.pAct.toLocaleString("en-US") + " actions against a pool of " + n.pool.toLocaleString("en-US") + ": ordinary use is being metered. Raise the allowance above typical use.");
+      if(num("advShare") >= 30 && k !== "seat") out.risks.push(num("advShare") + "% of actions are advanced: check whether customer setup (Flows, automations) is pushing ordinary work into the higher price.");
+    }
+    if(s && s.k === "outcome") out.risks.push("Define attribution, partial completion, retries and quality thresholds in writing before billing on outcomes.");
+    if(isOpen("unit")) out.risks.push("The unit is undefined: you and the customer will count retries, failed calls, batching and automation differently.");
+    if(isOpen("limit")) out.risks.push("No limit behavior or customer-set caps: the first overage becomes a dispute.");
+    if(!isOpen("limit") && !/cap|ceiling|limit they set|budget/i.test(a.limit || "") && s && s.k !== "seat") out.risks.push("Your limit answer names no spending cap customers control: add one so experimenting stays safe.");
+    if(isOpen("visible")) out.risks.push("No usage visibility: customers learn their usage from the bill.");
+    FQ.forEach(function(q){
+      var title = q.t.replace(/^(\d\.|Bonus\.)\s*/, "");
+      if(isOpen(q.id)) out.open.push(title); else if(st[q.id] !== "validated") out.unval.push(title);
+    });
+    return out;
+  }
+  function renderRec(){
+    var r = recommend();
+    var li = function(xs){ return "<ul>" + xs.map(function(x){ return "<li>" + x.replace(/</g,"&lt;") + "</li>"; }).join("") + "</ul>"; };
+    $("recModel").innerHTML = r.model ? '<div class="big">' + r.model + '</div>' + li(r.how) : '<p class="none">Answer the four questions in step 01.</p>';
+    $("recRisks").innerHTML = r.risks.length ? li(r.risks) : '<p class="none">None found from your answers and numbers.</p>';
+    var h = "";
+    if(r.open.length) h += "<p><strong>Open</strong></p>" + li(r.open);
+    if(r.unval.length) h += "<p" + (r.open.length ? ' style="margin-top:8px"' : "") + "><strong>Decided, not yet validated with customers</strong></p>" + li(r.unval);
+    $("recOpen").innerHTML = h || '<p class="none">Every answer is validated with customers.</p>';
+  }
+  function rec(fmt){
+    var R = recommend();
+    var s = suggest(), meter = s ? METERS[s.k].name : "Not chosen";
+    var lines = [];
+    if(fmt === "md"){
+      lines.push("# Agent Pricing Check", "", "## Recommendation", "", "**Model:** " + meter);
+      R.how.forEach(function(x){ lines.push("- " + x); });
+      lines.push("", "**Risks to address**");
+      (R.risks.length ? R.risks : ["None found from the answers and numbers."]).forEach(function(x){ lines.push("- " + x); });
+      lines.push("", "**Decisions still open**");
+      R.open.forEach(function(x){ lines.push("- Open: " + x); });
+      R.unval.forEach(function(x){ lines.push("- Not yet validated: " + x); });
+      if(!R.open.length && !R.unval.length) lines.push("- None");
+      lines.push("", "## Five questions");
+      FQ.forEach(function(q){ var v = (a[q.id] || "").trim(); lines.push("", "**" + q.t + "**", v ? v + " _(" + (st[q.id] === "validated" ? "validated with customers" : "decided") + ")_" : "OPEN: likely billing dispute"); });
+      if(last){
+        lines.push("", "## Numbers (illustrative)", "", "| Meter | Now | If usage doubles |", "| --- | ---: | ---: |",
+          "| Seat only | " + money(last.now.seat) + " | " + money(last.dbl.seat) + " |",
+          "| Action only | " + money(last.now.action) + " | " + money(last.dbl.action) + " |",
+          "| Mixed | " + money(last.now.mixed) + " | " + money(last.dbl.mixed) + " |");
+      }
+      lines.push("", "Made with the Agent Pricing Check: ihk.ca/agent-pricing-check");
+    } else {
+      var y = function(t){ return '"' + (t || "").trim().replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'; };
+      lines.push("# Agent Pricing Check", "meter: " + y(meter));
+      if(s) lines.push("meter_reason: " + y(s.why));
+      lines.push("answers:");
+      FQ.forEach(function(q){ lines.push("  " + q.id + ": " + ((a[q.id] || "").trim() ? "{answer: " + y(a[q.id]) + ", status: " + (st[q.id] || "decided") + "}" : "{answer: TODO, status: open}")); });
+      lines.push("risks:"); R.risks.forEach(function(x){ lines.push("  - " + y(x)); });
+      if(last){
+        lines.push("numbers_illustrative:");
+        ["seat","action","mixed"].forEach(function(k){ lines.push("  " + k + ": {now: " + Math.round(last.now[k]) + ", usage_doubled: " + Math.round(last.dbl[k]) + "}"); });
+      }
+    }
+    return lines.join("\n");
+  }
+  function record(){ $("rec").textContent = rec("md"); renderRec(); }
+  function copy(fmt){
+    var t = rec(fmt), done = function(){ $("copied").textContent = "Copied"; setTimeout(function(){ $("copied").textContent = ""; }, 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done, function(){ fallback(t); done(); }); }
+    else { fallback(t); done(); }
+  }
+  function fallback(t){
+    var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta);
+  }
+  $("copyMd").addEventListener("click", function(){ copy("md"); });
+  $("copyYaml").addEventListener("click", function(){ copy("yaml"); });
+
+  /* ---------- step rail ---------- */
+  function rail(){
+    var s1 = !!suggest(), s2 = FQ.every(function(q){ return (a[q.id] || "").trim(); });
+    var on = !s1 ? 1 : !s2 ? 2 : 3;
+    ["s1","s2","s3","s4"].forEach(function(id, i){ $(id).classList.toggle("on", i + 1 === on || (on === 3 && i === 3)); });
+  }
+
+  renderMeterQs(); renderMeter(); renderFqs(); renderAnswers(); calc();
+})();
+</script>
+</body>
+</html>
